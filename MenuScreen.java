@@ -19,6 +19,7 @@ public class MenuScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(label), b -> { r.run(); rebuildWidgets(); }).bounds(width/2 - 100, 50 + row*24, 200, 20).build());
     }
     protected void init() {
+        addRenderableWidget(Button.builder(Component.literal("FPS Boost"), b -> { Boost.apply(); b.setMessage(Component.literal("Boost applied")); }).bounds(4, 4, 90, 20).build());
         Config c = Config.c;
         slider(0, "FOV", 0.5, 1.5, c.fov, v -> c.fov = v);
         slider(1, "Fog distance", 0.1, 3, c.fog, v -> c.fog = v);
