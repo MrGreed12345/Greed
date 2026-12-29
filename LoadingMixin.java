@@ -11,9 +11,9 @@ public class LoadingMixin {
     @Inject(method = "render", at = @At("TAIL"))
     private void greed(GuiGraphics g, int mx, int my, float d, CallbackInfo ci) {
         int w = g.guiWidth(), h = g.guiHeight();
-        g.fill(0, 0, w, h, 0xFF07070B);
-        Logo.draw(g, w/2, h/2 - 30, 8);
-        g.fill(w/2 - 100, h/2 + 30, w/2 + 100, h/2 + 34, 0xFF222230);
-        g.fill(w/2 - 100, h/2 + 30, w/2 - 100 + (int)(200 * currentProgress), h/2 + 34, Config.accentColor());
+        Logo.galaxy(g, w, h);
+        Logo.full(g, w/2, h/2 - 80, 4, 6);
+        g.fill(w/2 - 100, h/2 + 46, w/2 + 100, h/2 + 50, 0xFF2A2210);
+        g.fill(w/2 - 100, h/2 + 46, w/2 - 100 + (int)(200 * currentProgress), h/2 + 50, Logo.GOLD);
     }
 }
