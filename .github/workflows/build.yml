@@ -1,20 +1,48 @@
+
 name: build
-on: [push, workflow_dispatch]
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Sort files into folders
         run: |
-          mkdir -p src/main/java/greed/mixin src/main/resources
-          mv *Mixin.java src/main/java/greed/mixin/
-          mv *.java src/main/java/greed/
-          mv fabric.mod.json greed.mixins.json src/main/resources/
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+          mkdir -p src/main/java/greed/mixin src/main/java/greed src/main/resources
+          mv *Mixin.java src/main/java/greed/mixin/ 2>/dev/null || true
+          mv *.java src/main/java/greed/ 2>/dev/null || true
+          mv fabric.mod.json greed.mixins.json src/main/resources/ 2>/dev/null || true
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '9.2.1' }
-      - run: gradle build
-      - uses: actions/upload-artifact@v4
-        with: { name: greed-jar, path: build/libs/ }
+
+      - name: Build mod
+        run: gradle build
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: greed-jar
+          path: build/libs/*.jar
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/*.jar
+          generate_release_notes: true
