@@ -1,0 +1,2 @@
+{"required":true,"package":"greed.mixin","compatibilityLevel":"JAVA_21",
+"client":["GuiMixin","GameRendererMixin","FogMixin","SkyMixin","LoadingMixin"],"injectors":{"defaultRequire":0}}
