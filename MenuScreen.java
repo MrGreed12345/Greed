@@ -16,7 +16,7 @@ public class MenuScreen extends Screen {
     private record Card(String name, int cat, Item icon, Supplier<String> label, BooleanSupplier lit, Runnable click) {}
     private final Screen parent;
     private final List<Card> shown = new ArrayList<>();
-    private int left, pw, cw, ch = 58, top, rows, scroll;
+    private int left, pw, cw, ch = 68, top, rows, scroll, total;
     private static String query = "";
     private static boolean favOnly;
     private EditBox search;
@@ -58,7 +58,7 @@ public class MenuScreen extends Screen {
     protected void init() {
         Config c = Config.c;
         pw = Math.min(width - 12, 440); left = (width - pw) / 2; cw = (pw - 24) / 4;
-        rows = Math.max(1, Math.min(3, (height - 80) / (ch + 4)));
+        rows = Math.max(1, Math.min(3, (height - 70) / (ch + 4)));
         top = Math.max(24, (height - (30 + rows * (ch + 4))) / 2);
         for (int i = 0; i < TABS.length; i++) {
             int t = i;
@@ -76,6 +76,7 @@ public class MenuScreen extends Screen {
             boolean match = tab == 0 || (tab == 1 ? List.of("CPS", "Ping", "Memory", "Playtime", "Combo", "TNT Timer", "Zoom", "No Rain", "Drop Lock", "Waypoint").contains(k.name()) : k.cat() == tab);
             if (match && (!favOnly || c.favs.contains(k.name())) && k.name().toLowerCase().contains(query.toLowerCase())) all.add(k);
         }
+        total = (all.size() + 3) / 4;
         scroll = Math.max(0, Math.min(scroll, (all.size() + 3) / 4 - rows));
         shown.clear();
         shown.addAll(all.subList(scroll * 4, Math.min(all.size(), (scroll + rows) * 4)));
@@ -99,19 +100,35 @@ public class MenuScreen extends Screen {
     }
     public void renderBackground(GuiGraphics g, int mx, int my, float d) {
         if (minecraft.level == null) Art.draw(g, "greed_loading", width, height);
-        g.fill(0, 0, width, height, 0xAA000000);
-        g.fill(left, top, left + pw, top + 30 + rows * (ch + 4), 0xF0141216);
+        g.fillGradient(0, 0, width, height, minecraft.level == null ? 0xEA000000 : 0xB0000000, 0xE8100B02);
+        int ph = 30 + rows * (ch + 4) + 2;
+        GoldWidget.round(g, left - 1, top - 1, pw + 2, ph + 2, 0xFF8F6F25, 0xFF2E2816);
+        GoldWidget.round(g, left, top, pw, ph, 0xFA1A191E, 0xFA111014);
+        g.fill(left + 6, top + 27, left + pw - 6, top + 28, 0xFF33313A);
         g.renderItem(Items.SKELETON_SKULL.getDefaultInstance(), left, top - 20);
         g.drawString(font, Component.literal("GREED MOD MENU").withStyle(ChatFormatting.BOLD), left + 20, top - 16, 0xFFE8C766);
-        String info = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm")) + "  |  " + minecraft.getUser().getName();
-        g.drawString(font, info, left + pw - font.width(info), top - 16, 0xFFE8C766);
+        String info = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm")) + "   " + minecraft.getUser().getName();
+        int iw = font.width(info) + 12;
+        GoldWidget.round(g, left + pw - iw, top - 21, iw, 17, 0xF0232229, 0xF018171C);
+        g.drawString(font, info, left + pw - iw + 6, top - 16, 0xFFE8C766);
         for (int i = 0; i < shown.size(); i++) {
             int x = cardX(i), y = cardY(i);
-            Greed.box(g, x, y, cw, ch, "", false);
-            g.drawString(font, shown.get(i).name(), x + 5, y + 5, 0xFFF5F0E0);
-            g.renderItem(shown.get(i).icon().getDefaultInstance(), x + cw / 2 - 8, y + (ch - 23) / 2 - 1);
+            boolean over = mx >= x && mx < x + cw && my >= y && my < y + ch;
+            GoldWidget.round(g, x, y, cw, ch, over ? 0xFFD9B14A : 0xFF3A3842, over ? 0xFF7A5C18 : 0xFF2A2931);
+            GoldWidget.round(g, x + 1, y + 1, cw - 2, ch - 2, 0xFF222127, 0xFF1A191E);
+            g.drawString(font, shown.get(i).name(), x + 5, y + 6, 0xFFF2EFE6, false);
+            g.pose().pushMatrix();
+            g.pose().translate(x + cw / 2f, y + 31);
+            g.pose().scale(1.6f, 1.6f);
+            g.renderItem(shown.get(i).icon().getDefaultInstance(), -8, -8);
+            g.pose().popMatrix();
         }
-        g.drawCenteredString(font, "Greed Client 1.21.11", width / 2, height - 10, 0xFFB89540);
+        if (total > rows) {
+            int track = rows * (ch + 4) - 4, bar = track * rows / total, by = top + 30 + (track - bar) * scroll / (total - rows);
+            g.fill(left + pw - 4, by, left + pw - 2, by + bar, 0xFFB89540);
+        }
+        if (shown.isEmpty()) g.drawCenteredString(font, "Nothing found", width / 2, top + 44, 0xFF8A8790);
+        g.drawCenteredString(font, "Greed Client 1.21.11", width / 2, top + ph + 6, 0xFFB89540);
     }
     public void onClose() { Config.save(); minecraft.setScreen(parent); }
 }

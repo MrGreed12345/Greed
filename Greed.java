@@ -58,8 +58,7 @@ public class Greed implements ClientModInitializer {
         }
     }
     public static void box(GuiGraphics g, int x, int y, int w, int h, String text, boolean on) {
-        g.fill(x, y, x + w, y + h, 0xFFC9971F);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, on ? 0xFFC9971F : 0xEE0C0A07);
+        GoldWidget.round(g, x, y, w, h, on ? 0xFFEBCB6E : 0xC01A191E, on ? 0xFFB08A2E : 0xC0101014);
         g.drawCenteredString(Minecraft.getInstance().font, text, x + w / 2, y + (h - 8) / 2, on ? 0xFF120D02 : 0xFFFFE6A0);
     }
 }
