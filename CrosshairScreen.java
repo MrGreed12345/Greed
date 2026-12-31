@@ -9,7 +9,7 @@ public class CrosshairScreen extends Screen {
     protected void init() {
         int x = width/2 + 100;
         addRenderableWidget(new GoldWidget(x, 40, 70, Config.c.customCross ? "Custom: ON" : "Custom: OFF", () -> { Config.c.customCross = !Config.c.customCross; rebuildWidgets(); }));
-        addRenderableWidget(new GoldWidget(x, 64, 70, "Color", () -> Config.c.crossColor++));
+        addRenderableWidget(new GoldWidget(x, 64, 70, "Color", () -> minecraft.setScreen(new SettingsScreen(this, "Crosshair"))));
         addRenderableWidget(new GoldWidget(x, 88, 70, "Clear", () -> Config.c.cross = "0".repeat(225)));
         addRenderableWidget(new GoldWidget(x, 112, 70, "Done", this::onClose));
     }
@@ -27,7 +27,7 @@ public class CrosshairScreen extends Screen {
     public static void cross(GuiGraphics g, int cx, int cy, int s) {
         for (int i = 0; i < 225; i++) if (Config.c.cross.charAt(i) == '1') {
             int x = cx + (i % 15 - 7) * s, y = cy + (i / 15 - 7) * s;
-            g.fill(x, y, x + s, y + s, Config.CROSS[Math.floorMod(Config.c.crossColor, 5)]);
+            g.fill(x, y, x + s, y + s, 0xFF000000 | Config.c.crossRGB);
         }
     }
     public void renderBackground(GuiGraphics g, int mx, int my, float d) {

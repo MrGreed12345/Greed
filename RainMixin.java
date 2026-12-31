@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class RainMixin {
     @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
     private void rain(float pt, CallbackInfoReturnable<Float> cir) {
+        if ((Object)this instanceof ClientLevel) greed.Hooks.ran("Rain");
         if (Config.c.on.contains("No Rain") && (Object)this instanceof ClientLevel) cir.setReturnValue(0f);
     }
 }

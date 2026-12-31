@@ -1,2 +1,2 @@
 {"required":true,"package":"greed.mixin","compatibilityLevel":"JAVA_21",
-"client":["GuiMixin","GameRendererMixin","FogMixin","SkyMixin","LoadingMixin","CrosshairMixin","MouseMixin","CameraMixin","RainMixin"],"injectors":{"defaultRequire":0}}
+"client":["GuiMixin","GameRendererMixin","FogMixin","SkyMixin","LoadingMixin","CrosshairMixin","MouseMixin","CameraMixin","RainMixin","ExtraHudMixin","HurtMixin"],"injectors":{"defaultRequire":0}}

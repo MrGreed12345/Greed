@@ -23,8 +23,10 @@ public class Greed implements ClientModInitializer {
         Extras.init();
         KeyMapping menu = key("Greed Menu", GLFW.GLFW_KEY_RIGHT_SHIFT), look = key("Greed Freelook", GLFW.GLFW_KEY_LEFT_ALT);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Hooks.tick(mc);
             while (menu.consumeClick()) mc.setScreen(new MenuScreen(null));
-            if (mc.screen != null && mc.screen.getClass() == TitleScreen.class) mc.setScreen(new MainMenu());
+            if (mc.level != null) MainMenu.useVanilla = false;
+            if (Config.c.customMenu && !MainMenu.useVanilla && mc.screen != null && mc.screen.getClass() == TitleScreen.class) mc.setScreen(new MainMenu());
             boolean want = Config.c.freelook && look.isDown() && mc.screen == null && mc.player != null;
             if (want && !looking) { before = mc.options.getCameraType(); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
             if (!want && looking) { mc.options.setCameraType(before); lookYaw = lookPitch = 0; }
@@ -32,33 +34,9 @@ public class Greed implements ClientModInitializer {
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("greed", "info"), (g, dt) -> hud(g));
     }
-    private static void hud(GuiGraphics g) {
-        Minecraft mc = Minecraft.getInstance();
-        Config c = Config.c;
-        if (mc.player == null) return;
-        List<String> lines = new ArrayList<>();
-        if (c.fps) lines.add("FPS " + mc.getFps());
-        if (c.coords) lines.add(String.format("XYZ %.0f %.0f %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
-        if (c.armor) {
-            net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
-            for (int i = 0; i < 4; i++) {
-                net.minecraft.world.item.ItemStack s = mc.player.getItemBySlot(slots[i]);
-                g.renderItem(s, c.armorX, c.armorY + i * 18);
-                g.renderItemDecorations(mc.font, s, c.armorX, c.armorY + i * 18);
-            }
-        }
-        Extras.lines(mc, lines);
-        for (int i = 0; i < lines.size(); i++) box(g, c.infoX, c.infoY + i * 15, mc.font.width(lines.get(i)) + 12, 14, lines.get(i), false);
-        if (c.keys) {
-            box(g, c.keysX + 22, c.keysY, 20, 20, "W", mc.options.keyUp.isDown());
-            box(g, c.keysX, c.keysY + 22, 20, 20, "A", mc.options.keyLeft.isDown());
-            box(g, c.keysX + 22, c.keysY + 22, 20, 20, "S", mc.options.keyDown.isDown());
-            box(g, c.keysX + 44, c.keysY + 22, 20, 20, "D", mc.options.keyRight.isDown());
-            box(g, c.keysX, c.keysY + 44, 64, 12, "SPACE", mc.options.keyJump.isDown());
-        }
-    }
+    private static void hud(GuiGraphics g) { Hud.render(g); }
     public static void box(GuiGraphics g, int x, int y, int w, int h, String text, boolean on) {
-        GoldWidget.round(g, x, y, w, h, on ? 0xFFEBCB6E : 0xC01A191E, on ? 0xFFB08A2E : 0xC0101014);
-        g.drawCenteredString(Minecraft.getInstance().font, text, x + w / 2, y + (h - 8) / 2, on ? 0xFF120D02 : 0xFFFFE6A0);
+        GoldWidget.round(g, x, y, w, h, on ? 0xD0FFFFFF : (int)(Config.c.hudBg * 255) << 24, on ? 0xD0FFFFFF : (int)(Config.c.hudBg * 255) << 24);
+        g.drawCenteredString(Minecraft.getInstance().font, text, x + w / 2, y + (h - 8) / 2, on ? 0xFF17171B : 0xFF000000 | Config.c.hudColor);
     }
 }

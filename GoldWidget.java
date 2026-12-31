@@ -35,14 +35,16 @@ public class GoldWidget extends AbstractWidget {
     protected void renderWidget(GuiGraphics g, int mx, int my, float d) {
         hover += ((isHoveredOrFocused() ? 1 : 0) - hover) * 0.25f;
         int x = getX(), y = getY() + 2, w = getWidth();
-        boolean heart = getMessage().getString().equals("♥");
-        int text = lit ? 0xFF1C1403 : set != null ? 0xFFFFE6A0 : 0xFFA9A6B0;
-        if (heart) text = lit ? 0xFFFFC93C : 0xFF77747F;
-        round(g, x, y, w, 16, lit && !heart ? 0xFFEBCB6E : 0xFF4A4752, lit && !heart ? 0xFF8F6A1C : 0xFF34323A);
-        round(g, x + 1, y + 1, w - 2, 14, lit && !heart ? 0xFFE3C060 : 0xFF2A2930, lit && !heart ? 0xFFB08A2E : 0xFF222128);
-        if (set != null) g.fill(x + 3, y + 13, x + 3 + (int)((w - 6) * value), y + 15, 0xFFE3B93C);
-        if (hover > 0.02f) g.fill(x + 1, y + 1, x + w - 1, y + 15, (int)(hover * 45) << 24 | 0xFFE9A8);
-        g.drawString(Minecraft.getInstance().font, getMessage(), x + (w - Minecraft.getInstance().font.width(getMessage())) / 2, y + 4, text, false);
+        String t = getMessage().getString();
+        boolean heart = t.equals("♥"), over = isHoveredOrFocused();
+        int bg = t.equals("Enabled") ? 0xF0D9AA35 : lit && !heart ? 0xF0F2F2F4 : 0x9A2C2C32;
+        int text = heart ? (lit ? 0xFFFF5C6C : 0xFF8B8B93) : lit ? 0xFF17171B : 0xFFFFFFFF;
+        round(g, x, y, w, 16, bg, bg);
+        if (hover > 0.02f) round(g, x, y, w, 16, (int)(hover * 50) << 24 | 0xFFFFFF, (int)(hover * 50) << 24 | 0xFFFFFF);
+        if (set != null) g.fill(x + 2, y + 14, x + 2 + (int)((w - 4) * value), y + 15, 0xFFFFFFFF);
+        var font = Minecraft.getInstance().font;
+        g.drawString(font, getMessage(), x + (w - font.width(getMessage())) / 2, y + 4, text, false);
+        if (over) g.fill(x + 3, y + 15, x + w - 3, y + 16, 0x60FFFFFF);
     }
     protected void updateWidgetNarration(NarrationElementOutput out) { defaultButtonNarrationText(out); }
 }

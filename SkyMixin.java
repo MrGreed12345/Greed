@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(SkyRenderer.class)
 public class SkyMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void sky(ClientLevel level, float pt, Camera cam, SkyRenderState state, CallbackInfo ci) {
-        if (Config.c.sky != 0) state.skyColor = 0xFF000000 | Config.SKIES[Math.floorMod(Config.c.sky, 7)];
+    private void sky(ClientLevel level, float pt, Camera cam, SkyRenderState state, CallbackInfo ci) { greed.Hooks.ran("Sky");
+        if (Config.c.sky != 0) state.skyColor = 0xFF000000 | Config.c.skyColor();
     }
 }

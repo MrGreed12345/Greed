@@ -10,9 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Gui.class)
 public class CrosshairMixin {
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
-    private void crosshair(GuiGraphics g, DeltaTracker d, CallbackInfo ci) {
+    private void crosshair(GuiGraphics g, DeltaTracker d, CallbackInfo ci) { greed.Hooks.ran("Crosshair");
         if (!Config.c.customCross || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
-        CrosshairScreen.cross(g, g.guiWidth() / 2, g.guiHeight() / 2, 1);
+        CrosshairScreen.cross(g, g.guiWidth() / 2, g.guiHeight() / 2, Config.c.crossSize);
         ci.cancel();
     }
 }
